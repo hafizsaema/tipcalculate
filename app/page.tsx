@@ -1,73 +1,100 @@
-"use client";
+"use client"
+import { type ChangeEventHandler, useState } from 'react'
 
-import { useState } from "react";
+interface BillInputProps {
+  setBill: (bill: number) => void
+}
 
-export default function Page() {
-  const [bill, setBill] = useState(0);
-  const [tipPercent, setTipPercent] = useState(0);
-  const [tipTotal, setTipTotal] = useState(0);
-  const [total, setTotal] = useState(0);
-
-  const calculate = () => {
-    const tip = bill * (tipPercent / 100);
-    setTipTotal(tip);
-    setTotal(bill + tip);
-  };
+const BillInput = ({ setBill }: BillInputProps) => {
+  const handleChanged: ChangeEventHandler<HTMLInputElement> = (event) => {
+    setBill(Number(event.target.value))
+  }
 
   return (
-    <div className="min-h-screen bg-slate-100 flex items-center justify-center">
-      <div className="bg-white w-105 p-8 rounded-2xl shadow-xl">
+    <div className="mb-4">
+      <label className="block mb-1 font-medium">Bill Amount</label>
+      <input
+        type="number"
+        onChange={handleChanged}
+        className="border rounded px-3 py-1 w-full"
+      />
+    </div>
+  )
+}
 
-        <h1 className="text-2xl font-semibold text-center mb-8 text-slate-800">
-          Tip Calculator
-        </h1>
+interface TipButtonProps {
+  setTipPercent: (percent: number) => void
+}
 
-        {/* BILL */}
-        <label className="text-sm text-slate-500">Bill Amount</label>
-        <input
-          type="number"
-          placeholder="Enter amount"
-          onChange={(e) => setBill(Number(e.target.value))}
-          className="w-full mt-1 mb-6 p-3 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
-        />
+const TipButton = ({ setTipPercent }: TipButtonProps) => {
+  const percents = [5, 10, 15, 20]
 
-        {/* TIP BUTTON */}
+  return (
+    <div className="flex gap-2 mb-4 flex-wrap">
+      {percents.map(p => (
         <button
-          onClick={() => setTipPercent(5)}
-          className={`w-full mb-6 py-3 rounded-lg border transition
-          ${tipPercent === 5
-            ? "bg-blue-500 text-white"
-            : "hover:bg-blue-50"}`}
+          key={p}
+          className="border rounded px-3 py-1 hover:bg-gray-100"
+          onClick={() => setTipPercent(p)}
         >
-          Tip 5%
+          {p}%
         </button>
+      ))}
+    </div>
+  )
+}
 
-        {/* CALCULATE */}
-        <button
-          onClick={calculate}
-          className="w-full bg-slate-800 text-white py-3 rounded-lg hover:bg-slate-700 transition mb-8"
-        >
-          Calculate
-        </button>
+interface ResultProps {
+  tipTotal: number
+  total: number
+  tipPercent: number
+}
 
-        {/* RESULT */}
-        <div className="space-y-4">
-          <div className="flex justify-between bg-slate-50 p-4 rounded-lg">
-            <span className="text-slate-600">Tip Total</span>
-            <span className="font-semibold">{tipTotal.toFixed(2)}</span>
-          </div>
+const Result = ({ tipTotal, total, tipPercent }: ResultProps) => {
+  return (
+    <div className="border rounded p-4 bg-gray-50">
+      <p className="mb-2">Tip Percent: {tipPercent || 0}%</p>
+      <p className="mb-2">Tip Total: {tipTotal.toFixed(2)}</p>
+      <p className="font-semibold text-lg">Bill Total: {total.toFixed(2)}</p>
+    </div>
+  )
+}
 
-          <div className="flex justify-between bg-blue-50 p-4 rounded-lg">
-            <span className="text-slate-700 font-semibold">
-              Bill Total
-            </span>
-            <span className="text-lg font-bold">
-              {total.toFixed(2)}
-            </span>
-          </div>
+export default function Page() {
+  const [bill, setBill] = useState<number>(0)
+  const [tipPercent, setTipPercent] = useState<number>(0)
+  const [tipTotal, setTipTotal] = useState<number>(0)
+  const [total, setTotal] = useState<number>(0)
+
+  const calculate = () => {
+    const tip = bill * (tipPercent / 100)
+    setTipTotal(tip)
+    setTotal(bill + tip)
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-100">
+      <div className="bg-white p-6 rounded-xl shadow-md flex gap-8">
+
+        <div className="w-64">
+          <h1 className="text-xl font-semibold mb-4">Tip Calculator</h1>
+          <BillInput setBill={setBill} />
+          <TipButton setTipPercent={setTipPercent} />
+
+          <button
+            className="w-full bg-blue-500 text-white rounded py-2 hover:bg-blue-600"
+            onClick={calculate}
+          >
+            Calculate
+          </button>
+        </div>
+
+        <div className="w-56">
+          <h2 className="font-semibold mb-2">Result</h2>
+          <Result tipTotal={tipTotal} total={total} tipPercent={tipPercent} />
         </div>
 
       </div>
     </div>
-  );
+  )
 }
